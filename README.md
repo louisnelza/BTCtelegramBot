@@ -12,7 +12,7 @@ Demo bot: [@TFCSupportBot](https://t.me/TFCSupportBot)
 | `/btc` | BTC price from Coinbase (USD), Luno (ZAR) and VALR (ZAR) |
 | `/spread` | Spread between Luno (converted to GBP) and Bitstamp. Indicative only |
 | `/difficulty` | Current network difficulty |
-| `/tx <txid>` | Transaction confirmations. **Currently not working:** the API it uses is no longer reachable |
+| `/tx <txid>` | Number of confirmations for a transaction, from mempool.space |
 | `/prompt <text>` | Ask OpenAI. Approved users only |
 
 ## Setup

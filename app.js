@@ -57,8 +57,22 @@ function registerHandlers(api, ai = openAI) {
       await api.sendMessage(msg.from.id, "That is not a valid transaction ID (64 hex characters).");
       return;
     }
-    const response = await http.get(`https://chain.api.btc.com/v3/tx/${txid}`);
-    await api.sendMessage(msg.from.id, "The transaction has: " + response.data.data.confirmations + " confirmations.");
+    // Not /tx/{id}/status: that reports unknown transactions as merely unconfirmed
+    let tx;
+    try {
+      tx = (await http.get(`https://mempool.space/api/tx/${txid}`)).data;
+    } catch (err) {
+      if (err.response?.status !== 404) throw err;
+      await api.sendMessage(msg.from.id, "Transaction not found.");
+      return;
+    }
+    let confirmations = 0;
+    if (tx.status.confirmed) {
+      const tip = Number((await http.get('https://mempool.space/api/blocks/tip/height')).data);
+      confirmations = tip - tx.status.block_height + 1;
+      if (!Number.isInteger(confirmations)) throw new Error('Unexpected block height data');
+    }
+    await api.sendMessage(msg.from.id, "The transaction has: " + confirmations + " confirmations.");
   });
 
   command(/\/btc/, async msg => {
