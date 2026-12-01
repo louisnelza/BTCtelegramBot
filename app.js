@@ -64,7 +64,7 @@ function registerHandlers(api, ai = openAI) {
   command(/\/btc/, async msg => {
     // Each source is independent, so one being down does not hide the others
     const sources = [
-      ['Coindesk', 'https://api.coindesk.com/v1/bpi/currentprice/zar.json', d => '$' + d.bpi.USD.rate_float.toFixed(0)],
+      ['Coinbase', 'https://api.coinbase.com/v2/prices/BTC-USD/spot', d => '$' + Number(d.data.amount).toFixed(0)],
       ['Luno', 'https://api.mybitx.com/api/1/ticker?pair=XBTZAR', d => 'R' + parseInt(d.last_trade, 10)],
       ['VALR', 'https://api.valr.com/v1/public/BTCZAR/marketsummary', d => 'R' + parseInt(d.lastTradedPrice, 10)],
     ];
