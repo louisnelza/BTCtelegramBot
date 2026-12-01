@@ -7,15 +7,16 @@ const mongoose = require('mongoose');
 
 // Connect to the database using modern async/await pattern
 const uristring = process.env.MONGO_URI || 'mongodb://localhost/botlog';
+const safeUri = uristring.replace(/\/\/[^/]*@/, '//***@');
 let isConnected = false;
 
 async function connectDB() {
   try {
 	await mongoose.connect(uristring);
-	console.log('Successfully connected to: ' + uristring);
+	console.log('Successfully connected to: ' + safeUri);
 	isConnected = true;
   } catch (err) {
-	console.warn('Warning: Could not connect to database: ' + uristring + '. ' + err.message);
+	console.warn('Warning: Could not connect to database: ' + safeUri + '. ' + err.name);
 	console.warn('Application will continue without database functionality.');
 	isConnected = false;
 	// Don't exit the process - just log the warning
@@ -102,7 +103,7 @@ async function clearLogs() {
  */
 async function addLog(user, message) {
   if (!isDatabaseConnected()) {
-	console.warn('Database not connected. Log entry not saved:', { user: user.name, message: message.text });
+	console.warn('Database not connected. Log entry not saved.');
 	return null;
   }
   
