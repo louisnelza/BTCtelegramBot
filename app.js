@@ -1,4 +1,5 @@
 require('dotenv').config();
+const { createServer } = require('http');
 const axios = require('axios');
 const fetch = require('node-fetch');
 const db = require('./db');
@@ -119,12 +120,22 @@ function registerHandlers(api, ai = openAI) {
   });
 }
 
+// Hosts such as Render web services fail the deploy unless a port is open.
+// The bot itself polls Telegram, so this only answers health checks.
+function startHealthServer(port) {
+  return createServer((req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end('OK');
+  }).listen(port, '0.0.0.0', () => console.log(`Health check listening on port ${port}`));
+}
+
 async function main() {
   const token = process.env.TOKEN;
   if (!token) {
     console.error('Missing TOKEN. Copy .env.example to .env and set your Telegram bot token.');
     process.exit(1);
   }
+  if (process.env.PORT) startHealthServer(process.env.PORT);
   // node-telegram-bot-api is ESM-only, so it cannot be loaded with require()
   const { default: TelegramBot } = await import('node-telegram-bot-api');
   registerHandlers(new TelegramBot(token, { polling: true }));
