@@ -43,7 +43,7 @@ function registerHandlers(api, ai = openAI) {
   command(/\/start/, async msg => {
     await api.sendMessage(msg.from.id, "Hello " + msg.from.first_name + ". They call me BTC Support Bot. " +
       "I can help you in getting the latest information about bitcoin (BTC). " +
-      "To help you, here area a few commands.\n/help\n/start\n/difficulty\n/tx txid\n/btc");
+      "To help you, here are a few commands.\n/start\n/help\n/btc\n/spread\n/difficulty\n/tx txid\n/prompt text (approved users only)");
   });
 
   command(/\/difficulty/, async msg => {
