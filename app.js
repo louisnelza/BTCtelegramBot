@@ -1,7 +1,6 @@
 require('dotenv').config();
 const { createServer } = require('http');
 const axios = require('axios');
-const fetch = require('node-fetch');
 const db = require('./db');
 const OpenAI = require('openai');
 
@@ -83,18 +82,21 @@ function registerHandlers(api, ai = openAI) {
   });
 
   command(/\/spread/, async msg => {
-    const urls = [
-      "https://www.bitstamp.net/api/v2/ticker/btcgbp/",
-      "https://api.mybitx.com/api/1/ticker?pair=XBTZAR",
-      `https://free.currconv.com/api/v7/convert?q=GBP_ZAR&compact=ultra&apiKey=${encodeURIComponent(process.env.API_KEY || '')}`
-    ];
-    const [a, b, c] = await Promise.all(urls.map(async url => {
-      const res = await fetch(url, { timeout: 10000 });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    }));
+    // Name the failing source in the logs
+    async function get(name, url) {
+      try {
+        return (await http.get(url)).data;
+      } catch (err) {
+        throw new Error(`${name} request failed: ${err.message}`);
+      }
+    }
+    const [a, b, c] = await Promise.all([
+      get('Bitstamp', 'https://www.bitstamp.net/api/v2/ticker/btcgbp/'),
+      get('Luno', 'https://api.mybitx.com/api/1/ticker?pair=XBTZAR'),
+      get('Coinbase GBP/ZAR', 'https://api.coinbase.com/v2/exchange-rates?currency=GBP'),
+    ]);
     const bitstamp = parseInt(a.last, 10);
-    const lunoGBP = parseInt(b.last_trade, 10) / c.GBP_ZAR;
+    const lunoGBP = parseInt(b.last_trade, 10) / Number(c.data.rates.ZAR);
     const spread = (lunoGBP - bitstamp) / lunoGBP * 100;
     if (!Number.isFinite(spread)) throw new Error('Unexpected price data');
     await api.sendMessage(msg.from.id, `The Bitstamp price is: £${bitstamp}`);
