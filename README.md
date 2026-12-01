@@ -2,7 +2,7 @@
 A Telegram support bot that queries the bitcoin block explorer API
 
 /start - Get started
-/btc - show the latest bitcoin price from Coindesk and Luno
+/btc - show the latest bitcoin price from Coinbase, Luno and VALR
 
 DEMO BOT: https://web.telegram.org/#/im?p=@TFCSupportBot
 
