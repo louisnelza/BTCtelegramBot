@@ -15,6 +15,10 @@ Demo bot: [@TFCSupportBot](https://t.me/TFCSupportBot)
 | `/tx <txid>` | Number of confirmations for a transaction, from mempool.space |
 | `/prompt <text>` | Ask OpenAI. Approved users only |
 
+## Tests
+
+`npm test` runs the tests. Telegram, the database and HTTP requests are faked, so no tokens or network access are needed.
+
 ## Setup
 Requires Node.js 18 or later.
 

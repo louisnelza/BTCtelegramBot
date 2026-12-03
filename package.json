@@ -4,7 +4,7 @@
   "description": "",
   "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
   "author": "Louis Nel <info@louisnel.co.za> (https://louisnel.co.za)",
   "license": "ISC",
